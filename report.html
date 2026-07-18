@@ -172,9 +172,23 @@
       <form id="report-form" novalidate>
 
         <div class="section-label">Your information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fullName">Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="Enter your full name" maxlength="80" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="studentId">Student ID <span class="req">*</span></label>
+            <input type="text" id="studentId" placeholder="Enter your Student ID" maxlength="20" autocomplete="off" />
+          </div>
+        </div>
         <div class="form-group">
-          <label class="form-label" for="studentId">Student ID <span class="req">*</span></label>
-          <input type="text" id="studentId" placeholder="Enter your Student ID" maxlength="20" autocomplete="off" />
+          <label class="form-label" for="campus">Campus <span class="req">*</span></label>
+          <select id="campus">
+            <option value="">Select campus</option>
+            <option>Campus Main</option>
+            <option>Campus West</option>
+          </select>
         </div>
 
         <div class="section-label">Issue details</div>
@@ -322,7 +336,9 @@ photoInput?.addEventListener('change', async (e) => {
 // ── DRAFT ──
 function saveDraft() {
   localStorage.setItem('reportDraft', JSON.stringify({
+    fullName: document.getElementById('fullName').value,
     studentId: document.getElementById('studentId').value,
+    campus:    document.getElementById('campus').value,
     location:  document.getElementById('location').value,
     category:  document.getElementById('category').value,
     description: document.getElementById('description').value
@@ -331,7 +347,9 @@ function saveDraft() {
 
 const draft = JSON.parse(localStorage.getItem('reportDraft') || 'null');
 if (draft && (draft.studentId || draft.description)) {
+  document.getElementById('fullName').value   = draft.fullName   || '';
   document.getElementById('studentId').value  = draft.studentId  || '';
+  document.getElementById('campus').value     = draft.campus     || '';
   document.getElementById('location').value   = draft.location   || '';
   document.getElementById('category').value   = draft.category   || '';
   document.getElementById('description').value= draft.description|| '';
@@ -342,7 +360,7 @@ if (draft && (draft.studentId || draft.description)) {
   setTimeout(() => banner.style.display = 'none', 3400);
 }
 
-['studentId','location','category','description'].forEach(id => {
+['fullName','studentId','campus','location','category','description'].forEach(id => {
   document.getElementById(id)?.addEventListener('input',  saveDraft);
   document.getElementById(id)?.addEventListener('change', saveDraft);
 });
@@ -353,13 +371,17 @@ document.getElementById('report-form').addEventListener('submit', async function
   const errBox = document.getElementById('error-box');
   errBox.style.display = 'none';
 
+  const fullName    = document.getElementById('fullName').value.trim();
   const studentId   = document.getElementById('studentId').value.trim();
+  const campus      = document.getElementById('campus').value;
   const location    = document.getElementById('location').value;
   const category    = document.getElementById('category').value;
   const description = document.getElementById('description').value.trim();
 
   const errors = [];
+  if (!fullName)                 errors.push('Full name is required.');
   if (!studentId)                errors.push('Student ID is required.');
+  if (!campus)                   errors.push('Please select a campus.');
   if (!location)                 errors.push('Please select a location.');
   if (!category)                 errors.push('Please select an issue category.');
   if (description.length < 50)   errors.push('Description must be at least 50 characters.');
@@ -378,7 +400,7 @@ document.getElementById('report-form').addEventListener('submit', async function
 
   try {
     const docRef = await addDoc(collection(db, 'reports'), {
-      studentId, location, category, description,
+      fullName, studentId, campus, location, category, description,
       status: 'Pending',
       photos: selectedPhotos,
       createdAt: serverTimestamp()

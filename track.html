@@ -284,9 +284,11 @@
             </div>
 
             <div class="info-grid">
+              <div class="info-box"><div class="lbl">Name</div><div class="val">${esc(d.fullName||'N/A')}</div></div>
+              <div class="info-box"><div class="lbl">Student ID</div><div class="val">${esc(d.studentId||'N/A')}</div></div>
+              <div class="info-box"><div class="lbl">Campus</div><div class="val">${esc(d.campus||'N/A')}</div></div>
               <div class="info-box"><div class="lbl">Location</div><div class="val">${esc(d.location||'N/A')}</div></div>
               <div class="info-box"><div class="lbl">Category</div><div class="val">${esc(d.category||'N/A')}</div></div>
-              <div class="info-box"><div class="lbl">Student ID</div><div class="val">${esc(d.studentId||'N/A')}</div></div>
               <div class="info-box"><div class="lbl">Submitted</div><div class="val">${dateStr}</div></div>
             </div>
 
